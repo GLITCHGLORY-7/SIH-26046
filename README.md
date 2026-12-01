@@ -59,8 +59,8 @@ Traditional Ayurvedic clinical research requires the systematic harmonization of
 ┌─────────────────────────────────────────────────────────────────────────┐
 │              Client Layer (React 19, TypeScript, TailwindCSS)           │
 │  ┌───────────────────────┐  ┌─────────────────────┐  ┌────────────────┐ │
-│  │ 1-Click Role Launcher │  │ Persona Switcher    │  │ HTML2Canvas    │ │
-│  │ & Branded Login Portal│  │ (7 RBAC Workstations│  │ PDF/JSON Engine│ │
+│  │ 1-Click Role Launcher │  │ Role & Matrix       │  │ HTML2Canvas    │ │
+│  │ & Branded Login Portal│  │ Switcher (5 Roles)  │  │ PDF/JSON Engine│ │
 │  └───────────────────────┘  └─────────────────────┘  └────────────────┘ │
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │ HTTPS / REST (JWT Bearer)
@@ -86,41 +86,40 @@ Traditional Ayurvedic clinical research requires the systematic harmonization of
 
 ## Stakeholder Workstations & Jurisdictions
 
-The platform enforces strict regulatory segregation of duties to prevent commercial recruitment bias and safeguard subject privacy:
+The platform enforces strict regulatory segregation of duties across **5 Canonical Enterprise UI Roles** (with dynamic role-specific sidebars, tailored KPI dashboards, and an interactive **5-Role Architecture Matrix** modal) backed by **8 seeded RBAC roles** in the API:
 
-| Role Name | Username | Operational Scope & Jurisdictional Responsibility |
-| :--- | :--- | :--- |
-| **Principal Investigator** | `investigator` | Multi-center trial protocols, site allocations, NAMASTE auto-coding, and clinical visit oversight. |
-| **Ethics Committee Chair** | `ethics` | Independent review of protocol amendments, bilingual ICF assessments, and 21 CFR Part 11 approval signatures. |
-| **Pharmacovigilance Officer** | `pharmacovigilance` | Adverse reaction surveillance, 24-hour statutory DCGI dispatch clocks, and WHO-UMC causality evaluation. |
-| **Study Coordinator** | `coordinator` | Prospective subject screening, eligibility scorecards, informed consent verification, and clinical visit scheduling. |
-| **Clinical Trial Monitor** | `monitor` | Multi-center recruitment quota tracking, Source Data Verification (SDV), and Good Clinical Practice (GCP) audits. |
-| **Regulatory Inspector** | `regulator` | CDSCO statutory event inspection, CTRI registry verification, and immutable SHA-256 audit ledger audits. |
-| **System Administrator** | `admin` | System-wide RBAC governance, user directory provisioning, and operational telemetry. |
+| Canonical UI Role | Username | Seeded Email | Operational Scope & Jurisdictional Responsibility |
+| :--- | :--- | :--- | :--- |
+| **Researcher** | `researcher` | `dr.ananya@aiia.gov.in` | Trial analytics, multi-site enrollment monitoring, aggregated safety overview, and FHIR R4 / CDISC SDTM exports. |
+| **Investigator** | `investigator` | `dr.sharma@aiia.gov.in` | Assigned participant cohorts, visits & clinical assessments, NAMASTE auto-coding, and AE/SAE recording. |
+| **Coordinator** | `coordinator` | `coordinator.priya@aiia.gov.in` | Participant registration, eligibility screening, enrollment workflows, and visit/follow-up scheduling. |
+| **Ethics Team** | `ethics` | `iec.chair@aiia.gov.in` | Ethics submission reviews, protocol/document oversight, compliance tracking, and 21 CFR Part 11 digital approvals. |
+| **Administrator** | `admin` | `admin@aiia.gov.in` | User management, RBAC role & permission configuration, trials/sites governance, and immutable audit logs. |
+
+Additional specialized backend API roles seeded in `init_db.py`: `monitor` (`CLINICAL_TRIAL_MONITOR`), `pharmacovigilance` (`PHARMACOVIGILANCE_OFFICER`), and `regulator` (`REGULATOR`).
 
 ---
 
 ## Deployment Guide
 
-### Hosting on Vercel
+### Frontend Hosting on Vercel
 
-The repository includes root and frontend configurations ([`vercel.json`](./vercel.json)) supporting automated SPA rewrites and Vite builds.
+The repository includes [`frontend/vercel.json`](./frontend/vercel.json) supporting automated SPA rewrites and Vite builds:
 
-#### Option 1: Monorepo Root Deployment
 1. Import the repository into **[Vercel](https://vercel.com)**.
-2. Maintain default settings (`Framework: Vite`, `Root Directory: ./`).
-3. The root `vercel.json` will execute:
-   ```bash
-   cd frontend && npm install && npm run build
-   ```
-4. Configure optional environment variables:
-   * `VITE_API_BASE_URL`: URL of the deployed FastAPI backend (e.g., `https://api.yourdomain.gov.in/api/v1`).
-5. Click **Deploy**.
+2. Set the **Root Directory** to `frontend` (Framework: `Vite`, Build Command: `npm run build`, Output Directory: `dist`).
+3. Configure environment variable:
+   * `VITE_API_BASE_URL`: URL of the deployed FastAPI backend (e.g., `https://your-backend.onrender.com/api/v1`).
+4. Click **Deploy**.
 
-#### Option 2: Subfolder Deployment
-1. When importing into Vercel, specify the **Root Directory** as `frontend`.
-2. Vercel will automatically compile the frontend using `frontend/package.json` and `frontend/vercel.json`.
-3. Click **Deploy**.
+### Backend Hosting (Render / Python)
+
+1. Point your Python web service to `backend/` (or use root [`requirements.txt`](./requirements.txt)).
+2. Start command:
+   ```bash
+   cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+   ```
+3. The FastAPI startup hook automatically initializes and seeds the database if empty.
 
 ---
 
@@ -176,40 +175,25 @@ All seeded prototype accounts share the standardized evaluation password:
 Password@AIIA2026!
 ```
 
-> **Evaluation Shortcut**: The landing page at `http://127.0.0.1:5173/login` features a **1-Click Role Showcase** allowing instant authentication as any of the 7 personas. Additionally, the global header contains a **`⚡ Switch Persona`** modal to switch stakeholder perspectives dynamically without re-authenticating.
+> **Evaluation Shortcut**: The landing page at `http://127.0.0.1:5173/login` features a **1-Click Role Showcase** allowing instant authentication as any of the 5 canonical UI roles (`researcher`, `investigator`, `coordinator`, `ethics`, `admin`). Additionally, the global header contains **`⚡ Switch Role`** and **`⚡ 5-Role Architecture`** controls to inspect and switch stakeholder perspectives dynamically without re-authenticating.
 
 ---
 
 ## Automated Verification Suite
 
-The repository contains an automated verification suite validating all 12 API modules across all 7 platform roles:
+The backend includes a `pytest` suite (`backend/tests/`) covering authentication, RBAC enforcement, 21 CFR Part 11 e-signatures, audit trails, trials, participants, ethics/regulatory workflows, safety/SAE tracking, and FHIR/CDISC exports:
 
 ```bash
 cd backend
-.\venv\Scripts\python scratch/e2e_verification_suite.py
+.\venv\Scripts\pytest.exe -q
 ```
 
-```text
-================================================================================
-AIIA CLINICAL TRIALS MANAGEMENT SYSTEM — FULL E2E SUITE
-Tested across: ADMIN, PI, COORDINATOR, MONITOR, ETHICS, PV, REGULATOR
-================================================================================
-[PASS] Authentication & User Profile Resolution           (7/7 Roles Verified)
-[PASS] 21 CFR Part 11 Cryptographic E-Signature Ceremony   (SHA-256 Hash Valid)
-[PASS] Role-Specific Dashboard Metrics & Alert Isolation   (No Data Leakage)
-[PASS] Clinical Trial Protocols, Sites & Version History   (Complete Lifecycle)
-[PASS] Prospective Screening Register & Visit Protocols   (GCP Verified)
-[PASS] Ethics Committee Clearances & Amendments           (IEC Formal Approval)
-[PASS] National CTRI Registry Synchronization             (Registry Linked)
-[PASS] Statutory Regulatory Deadlines & Milestones        (Statutory Tracked)
-[PASS] Pharmacovigilance & 24h Expedited DCGI Notices     (Rule 42 Dispatched)
-[PASS] HL7 FHIR Release 4 Resource Bundle Serializers     (FHIR R4 Valid)
-[PASS] CDISC SDTM Regulatory Domain Tabulation Exports    (DM & AE Valid)
-[PASS] Immutable 21 CFR Part 11 Audit Trail Verification  (Non-Repudiation)
---------------------------------------------------------------------------------
-TOTAL CHECKS: 47 / 47 PASSED (100% SUCCESS RATE)
-================================================================================
-```
+* **Backend Tests**: `45 passed` across `test_auth.py`, `test_rbac.py`, `test_trial_rbac.py`, `test_participants.py`, `test_ethics_regulatory.py`, `test_safety.py`, `test_dashboard_kpis.py`, `test_audit.py`, `test_differentiators.py`, `test_fhir_cdisc.py`, and `test_e2e_full_lifecycle.py`.
+* **Frontend Type-Check & Build**:
+  ```bash
+  cd frontend
+  npm run build
+  ```
 
 ---
 
