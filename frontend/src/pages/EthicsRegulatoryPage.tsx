@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { regulatoryService } from '../services/regulatoryService';
 import { trialService } from '../services/trialService';
@@ -25,7 +26,24 @@ import {
 
 export const EthicsRegulatoryPage: React.FC = () => {
   const { role } = useAuth();
-  const [activeTab, setActiveTab] = useState<'ethics' | 'ctri' | 'regulatory'>('ethics');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'ethics' | 'ctri' | 'regulatory'>(
+    urlTab === 'regulatory' || urlTab === 'ctri' ? urlTab : 'ethics'
+  );
+
+  useEffect(() => {
+    if (urlTab === 'regulatory' || urlTab === 'ctri' || urlTab === 'ethics') {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
+
+  const switchTab = (tab: 'ethics' | 'ctri' | 'regulatory') => {
+    setActiveTab(tab);
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('tab', tab);
+    setSearchParams(newParams);
+  };
 
   // Data states
   const [trials, setTrials] = useState<ClinicalTrialListItem[]>([]);
@@ -368,7 +386,7 @@ export const EthicsRegulatoryPage: React.FC = () => {
         <div className="border-b border-slate-200 flex items-center justify-between px-4">
           <div className="flex space-x-2">
             <button
-              onClick={() => setActiveTab('ethics')}
+              onClick={() => switchTab('ethics')}
               className={`py-3 px-4 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
                 activeTab === 'ethics'
                   ? 'border-ayush-700 text-ayush-900'
@@ -378,7 +396,7 @@ export const EthicsRegulatoryPage: React.FC = () => {
               IEC Ethics Submissions ({submissions.length})
             </button>
             <button
-              onClick={() => setActiveTab('ctri')}
+              onClick={() => switchTab('ctri')}
               className={`py-3 px-4 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
                 activeTab === 'ctri'
                   ? 'border-ayush-700 text-ayush-900'
@@ -388,7 +406,7 @@ export const EthicsRegulatoryPage: React.FC = () => {
               CTRI National Registry ({trials.length})
             </button>
             <button
-              onClick={() => setActiveTab('regulatory')}
+              onClick={() => switchTab('regulatory')}
               className={`py-3 px-4 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
                 activeTab === 'regulatory'
                   ? 'border-ayush-700 text-ayush-900'

@@ -136,7 +136,7 @@ export const ResearcherDashboardView: React.FC<ResearcherDashboardViewProps> = (
               </h3>
             </div>
             <Link
-              to="/trials"
+              to="/trials?tab=sites"
               className="text-xs font-semibold text-purple-700 hover:text-purple-900 flex items-center gap-1"
             >
               <span>View All Sites</span>

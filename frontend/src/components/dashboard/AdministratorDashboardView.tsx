@@ -137,7 +137,7 @@ export const AdministratorDashboardView: React.FC<AdministratorDashboardViewProp
               </h3>
             </div>
             <Link
-              to="/users"
+              to="/users?tab=users"
               className="text-xs font-semibold text-teal-700 hover:text-teal-900 flex items-center gap-1"
             >
               <span>Manage Users</span>
@@ -176,7 +176,7 @@ export const AdministratorDashboardView: React.FC<AdministratorDashboardViewProp
                     </td>
                     <td className="py-3 px-4 text-right">
                       <Link
-                        to="/users"
+                        to="/users?tab=roles"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
                       >
                         Edit RBAC

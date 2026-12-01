@@ -138,7 +138,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
               </h3>
             </div>
             <Link
-              to="/participants"
+              to="/participants/screen"
               className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1"
             >
               <span>View Screening Log</span>
@@ -177,7 +177,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                     <td className="py-3 px-4 text-right">
                       {c.action === 'Ready for Enrollment' ? (
                         <Link
-                          to="/participants"
+                          to="/participants?tab=enrollment"
                           className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
                         >
                           Enroll Now
@@ -232,7 +232,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
 
           <div className="pt-2 border-t border-slate-100">
             <Link
-              to="/participants"
+              to="/participants?tab=register"
               className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center space-x-2 transition-colors shadow-sm"
             >
               <UserPlus className="w-4 h-4" />

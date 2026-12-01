@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard,
@@ -90,12 +90,59 @@ const SWITCHER_PERSONAS: PersonaOption[] = [
 export const DashboardLayout: React.FC = () => {
   const { user, role, logout, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPersonaModalOpen, setIsPersonaModalOpen] = useState(false);
   const [isMatrixModalOpen, setIsMatrixModalOpen] = useState(false);
   const [switchingTo, setSwitchingTo] = useState<string | null>(null);
 
   const roleDef = getRoleDefinition(role);
+
+  // Exact-match active helper taking both pathname and ?tab= into account
+  const isItemActive = (itemPath: string) => {
+    const currentPathname = location.pathname;
+    const currentSearch = location.search;
+
+    if (itemPath === '/dashboard') {
+      return currentPathname === '/dashboard' || currentPathname === '/';
+    }
+
+    const [itemPathname, itemQuery] = itemPath.split('?');
+
+    // If pathname doesn't match
+    if (currentPathname !== itemPathname) {
+      if (
+        itemPathname !== '/trials' &&
+        itemPathname !== '/participants' &&
+        itemPathname !== '/ethics-regulatory' &&
+        itemPathname !== '/users' &&
+        itemPathname !== '/profile'
+      ) {
+        return currentPathname.startsWith(itemPathname);
+      }
+      return false;
+    }
+
+    // Both have the same pathname
+    if (itemQuery) {
+      const itemParams = new URLSearchParams(itemQuery);
+      const currentParams = new URLSearchParams(currentSearch);
+      const itemTab = itemParams.get('tab');
+      const currentTab = currentParams.get('tab');
+      return itemTab === currentTab;
+    } else {
+      // This sidebar item has NO query param (e.g. /trials, /participants)
+      const currentParams = new URLSearchParams(currentSearch);
+      const currentTab = currentParams.get('tab');
+      return (
+        !currentTab ||
+        currentTab === 'trials' ||
+        currentTab === 'roster' ||
+        currentTab === 'users' ||
+        currentTab === 'profile'
+      );
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -277,26 +324,29 @@ export const DashboardLayout: React.FC = () => {
                 {roleDef.title} Navigation
               </p>
               <nav className="space-y-1">
-                {roleDef.sidebarItems.map((item) => (
-                  <NavLink
-                    key={item.label}
-                    to={item.path}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                        isActive
-                          ? `${roleDef.themeColor.activeSidebar}`
-                          : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
-                      }`
-                    }
-                  >
-                    <div className="flex items-center space-x-2.5 min-w-0">
-                      {renderSidebarIcon(item.iconName, 'w-4 h-4 flex-shrink-0')}
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                    <ChevronRight className="w-3 h-3 text-slate-400 opacity-60" />
-                  </NavLink>
-                ))}
+                {roleDef.sidebarItems.map((item) => {
+                  const active = isItemActive(item.path);
+                  return (
+                    <NavLink
+                      key={item.label}
+                      to={item.path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={
+                        `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                          active
+                            ? `${roleDef.themeColor.activeSidebar}`
+                            : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                        }`
+                      }
+                    >
+                      <div className="flex items-center space-x-2.5 min-w-0">
+                        {renderSidebarIcon(item.iconName, 'w-4 h-4 flex-shrink-0')}
+                        <span className="truncate">{item.label}</span>
+                      </div>
+                      <ChevronRight className="w-3 h-3 text-slate-400 opacity-60" />
+                    </NavLink>
+                  );
+                })}
               </nav>
             </div>
 

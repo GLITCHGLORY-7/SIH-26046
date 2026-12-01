@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.schemas.audit_log import AuditLogResponse
 from app.services.audit_service import audit_service
-from app.core.dependencies import get_current_user
+from app.core.dependencies import require_any_permission
 from app.models.user import User
 
 router = APIRouter(prefix="/audit-logs", tags=["Audit Logs"])
@@ -19,7 +19,7 @@ def get_audit_trail(
     entity_type: Optional[str] = Query(None, description="Filter by entity type (e.g. PARTICIPANT, SAFETY, TRIAL)"),
     entity_id: Optional[str] = Query(None, description="Filter by entity ID"),
     search: Optional[str] = Query(None, description="Search across descriptions or actions"),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_any_permission("audit.view", "VIEW_AUDIT_LOG")),
     db: Session = Depends(get_db)
 ):
     """
